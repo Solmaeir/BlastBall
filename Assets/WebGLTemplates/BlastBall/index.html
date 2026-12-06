@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="tr">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, user-scalable=no, shrink-to-fit=yes">
+    <title>{{{ PRODUCT_NAME }}}</title>
+    <!-- BlastBall WebGL şablonu: Unity'nin logo ve yükleme çubuğu yerine oyunun kendi yükleme ekranı (Splash ile aynı düzen). -->
+    <style>
+      @font-face {
+        font-family: "Baloo2";
+        src: url("TemplateData/Baloo2-ExtraBold.ttf") format("truetype");
+        font-display: swap;
+      }
+
+      html, body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+        background: #120b2e;
+        touch-action: none;
+        -webkit-user-select: none;
+        user-select: none;
+      }
+
+      /* Oyun dikey (9:16): sahne pencereye sığdırılır, kalan alan koyu kalır. */
+      #stage {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: min(100vw, 100vh * 9 / 16);
+        height: min(100vh, 100vw * 16 / 9);
+        transform: translate(-50%, -50%);
+        container-type: size;
+      }
+
+      /* Dokunmatik cihazlarda oyun her ekran oranına uyduğu için tüm ekranı kaplar. */
+      @media (pointer: coarse) {
+        #stage {
+          width: 100vw;
+          height: 100vh;
+          height: 100dvh;
+        }
+      }
+
+      #unity-canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+        background: #1b1340;
+        outline: none;
+      }
+
+      /* Yükleme ekranı: LoadingScreen.cs ile aynı oranlar (1080x1920 tasarım). */
+      #loader {
+        position: absolute;
+        inset: 0;
+        background: #1b1340 url("TemplateData/background.jpg") center / cover no-repeat;
+        transition: opacity 0.35s ease;
+      }
+
+      #loader.hidden {
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      #logo {
+        position: absolute;
+        left: 8%;
+        right: 8%;
+        top: 8%;
+        bottom: 32%;
+        background: url("TemplateData/logo.png") center / contain no-repeat;
+        animation: pulse 2.85s ease-in-out infinite;
+      }
+
+      #balls {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 74.5%;
+      }
+
+      .ball {
+        position: absolute;
+        width: 7.8cqw;
+        height: 7.8cqw;
+        margin: -3.9cqw 0 0 -3.9cqw;
+        animation: bounce 0.7s ease-in-out infinite;
+      }
+
+      .ball img {
+        width: 100%;
+        height: 100%;
+        animation: spin 8s linear infinite;
+      }
+
+      .ball:nth-child(even) img { animation-direction: reverse; }
+      .ball:nth-child(1) { left: calc(50% - 16.65cqw); animation-delay: 0s; }
+      .ball:nth-child(2) { left: calc(50% - 5.55cqw); animation-delay: 0.13s; }
+      .ball:nth-child(3) { left: calc(50% + 5.55cqw); animation-delay: 0.26s; }
+      .ball:nth-child(4) { left: calc(50% + 16.65cqw); animation-delay: 0.39s; }
+
+      #label {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 80%;
+        transform: translateY(-50%);
+        text-align: center;
+        font: 800 5.2cqw "Baloo2", "Trebuchet MS", sans-serif;
+        color: #fff;
+        white-space: nowrap;
+      }
+
+      #bar {
+        position: absolute;
+        left: 50%;
+        top: 86%;
+        width: 59.3cqw;
+        height: 1.77cqh;
+        transform: translate(-50%, -50%);
+        border-radius: 999px;
+        background: rgba(0, 0, 0, 0.35);
+        padding: 0.26cqh;
+        box-sizing: border-box;
+      }
+
+      #bar-fill {
+        width: 0%;
+        height: 100%;
+        border-radius: 999px;
+        background: #ffd140;
+        transition: width 0.2s ease;
+      }
+
+      @keyframes pulse { 50% { transform: scale(1.025); } }
+      @keyframes bounce { 50% { transform: translateY(-40%); } }
+      @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+  </head>
+  <body>
+    <div id="stage">
+      <canvas id="unity-canvas" tabindex="-1"></canvas>
+      <div id="loader">
+        <div id="logo"></div>
+        <div id="balls">
+          <div class="ball"><img src="TemplateData/planet_venus.png" alt=""></div>
+          <div class="ball"><img src="TemplateData/planet_earth.png" alt=""></div>
+          <div class="ball"><img src="TemplateData/planet_sun.png" alt=""></div>
+          <div class="ball"><img src="TemplateData/planet_exoplanet.png" alt=""></div>
+        </div>
+        <div id="label"></div>
+        <div id="bar"><div id="bar-fill"></div></div>
+      </div>
+    </div>
+
+    <script src="Build/{{{ LOADER_FILENAME }}}"></script>
+    <script>
+      var loader = document.getElementById("loader");
+      var label = document.getElementById("label");
+      var fill = document.getElementById("bar-fill");
+
+      // Oyundaki gibi "Yükleniyor" + dönen noktalar; dil tarayıcıdan seçilir.
+      var word = /^tr/i.test(navigator.language || "") ? "Yükleniyor" : "Loading";
+      var dots = 0;
+      var dotTimer = setInterval(function () {
+        dots = (dots + 1) % 4;
+        label.innerHTML = word + ".".repeat(dots) + '<span style="opacity:0">' + ".".repeat(3 - dots) + "</span>";
+      }, 350);
+
+      createUnityInstance(document.querySelector("#unity-canvas"), {
+        arguments: [],
+        dataUrl: "Build/{{{ DATA_FILENAME }}}",
+        frameworkUrl: "Build/{{{ FRAMEWORK_FILENAME }}}",
+#if USE_THREADS
+        workerUrl: "Build/{{{ WORKER_FILENAME }}}",
+#endif
+#if USE_WASM
+        codeUrl: "Build/{{{ CODE_FILENAME }}}",
+#endif
+#if SYMBOLS_FILENAME
+        symbolsUrl: "Build/{{{ SYMBOLS_FILENAME }}}",
+#endif
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
+        productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
+        productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}},
+      }, function (progress) {
+        fill.style.width = (100 * progress) + "%";
+      }).then(function () {
+        // Oyunun Splash sahnesi aynı görünümle devam eder; HTML ekranı yumuşakça kaybolur.
+        fill.style.width = "100%";
+        loader.classList.add("hidden");
+        setTimeout(function () { clearInterval(dotTimer); loader.remove(); }, 400);
+      }).catch(function (message) {
+        clearInterval(dotTimer);
+        label.textContent = message;
+      });
+    </script>
+  </body>
+</html>

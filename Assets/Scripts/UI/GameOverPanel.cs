@@ -63,9 +63,16 @@ public class GameOverPanel : MonoBehaviour
              .Show();
     }
 
+    // Yeniden başlamak da 1 can harcar; can yoksa ana menüye dönülür (orada süre ve çark görünür).
     private void Restart()
     {
         if (SceneLoader.IsLoading) return;
+
+        if (!Lives.TryUse())
+        {
+            GoToMenu();
+            return;
+        }
 
         if (ScoreManager.Instance != null) ScoreManager.Instance.ResetScore();
         SceneLoader.Load(SceneManager.GetActiveScene().name);

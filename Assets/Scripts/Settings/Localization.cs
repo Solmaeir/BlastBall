@@ -51,8 +51,18 @@ public static class Localization
         { "main_menu",    new[] { "Ana Menü",     "Main Menu" } },
         { "how_to_play",  new[] { "Nasıl Oynanır", "How to Play" } },
         { "how_to_body",  new[] {
-            "<size=140%><color=#FFD23F>6 veya daha fazla</color></size>\naynı renk top birbirine değerse <color=#FFD23F>PATLAR!</color>\n\nTopları sürükle, fırlat ve aynı renkleri bir araya getir.\nBir top <color=#FF7FA8>üst çizgiye</color> 2 saniye değerse oyun biter.",
-            "<size=140%><color=#FFD23F>6 or more</color></size>\nballs of the same color touching each other <color=#FFD23F>POP!</color>\n\nDrag and throw balls to group the same colors.\nIf a ball touches the <color=#FF7FA8>top line</color> for 2 seconds, the game is over." } },
+            "<size=140%><color=#FFD23F>6 veya daha fazla</color></size>\naynı renk top birbirine değerse <color=#FFD23F>PATLAR!</color>\n\nTopları sürükle, fırlat ve aynı renkleri bir araya getir. Bir top <color=#FF7FA8>üst çizgiye</color> 2 saniye değerse oyun biter.\n\n<color=#FF7FA8>Can:</color> Her oyun 1 can harcar, 20 dakikada 1 can dolar.\n<color=#7FD8FF>Güçlendiriciler</color> kalıcıdır, her 5 seviyede 1 hediye kazanırsın.\n<color=#FFD23F>Günlük Çark:</color> Her gün 1 kez çevir, güçlendirici ya da can kazan.",
+            "<size=140%><color=#FFD23F>6 or more</color></size>\nballs of the same color touching each other <color=#FFD23F>POP!</color>\n\nDrag and throw balls to group the same colors. If a ball touches the <color=#FF7FA8>top line</color> for 2 seconds, the game is over.\n\n<color=#FF7FA8>Lives:</color> Each game costs 1 life, 1 life refills every 20 minutes.\n<color=#7FD8FF>Boosters</color> are kept between games, you get 1 as a gift every 5 levels.\n<color=#FFD23F>Daily Wheel:</color> Spin once a day to win a booster or a life." } },
+        { "no_lives_title", new[] { "Canın Bitti", "Out of Lives" } },
+        { "no_lives_body",  new[] {
+            "Her 20 dakikada 1 can dolar.\nBeklerken <color=#FFD23F>Günlük Çark</color>'tan can kazanabilirsin.",
+            "1 life refills every 20 minutes.\nYou can also win a life from the <color=#FFD23F>Daily Wheel</color>." } },
+        { "wheel_title",  new[] { "Günlük Çark",  "Daily Wheel" } },
+        { "spin",         new[] { "ÇEVİR",        "SPIN" } },
+        { "wheel_ready",  new[] { "Her gün 1 çevirme hakkın var!", "You get 1 free spin every day!" } },
+        { "wheel_won",    new[] { "<color=#FFD23F>{0}</color> kazandın!", "You won <color=#FFD23F>{0}</color>!" } },
+        { "wheel_next",   new[] { "Yeni çevirme: {0}", "Next spin: {0}" } },
+        { "life",         new[] { "CAN",          "LIFE" } },
         { "new_ball",     new[] { "YENİ TOP!",    "NEW BALL!" } },
         { "mixer_name",   new[] { "Karıştırıcı",  "Mixer" } },
         { "mixer_desc",   new[] {

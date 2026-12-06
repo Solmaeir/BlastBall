@@ -52,7 +52,7 @@ Dikey ekranlı, mobil odaklı bir 2D bulmaca-arcade oyunu. Üst köşelerdeki ik
 - Ayarlar `DifficultyDirector` bileşeninde Inspector'dan değiştirilebilir.
 
 ### Güçlendiriciler
-Her oyun başında her güçlendiriciden birer hak verilir. Butonlar seviye atlayınca açılır; açılmamış butonlar kilit rozetiyle gri görünür.
+Güçlendirici hakları kalıcıdır (`BoosterInventory`): oyunlar arasında sıfırlanmaz, harcanan düşer, kazanılan eklenir. Yeni oyuncuya ilk açılışta her birinden 1 hak hediye edilir. Hak kaynakları: günlük çark, 5 seviyede bir ödül ve düşman top açılışları. Butonlar seviye atlayınca açılır; açılmamış butonlar kilit rozetiyle gri görünür.
 
 | Güçlendirici | Tür | Açılış | Etki |
 |---|---|---|---|
@@ -91,15 +91,27 @@ Oyun sahnesinde iki işaret vardır (varsayılan kapalı). Açılınca oyun 1. s
 - Oyun her seferinde 1. seviyeden başlar.
 
 ### Nasıl Oynanır
-- Oyuncunun ilk girişinde ana menüde kendiliğinden açılır; sonra ayarlar panelindeki "Nasıl Oynanır" butonundan açılır. "6 veya daha fazla aynı renk" kuralı görsel ve metinle öne çıkarılır.
+- Oyuncunun ilk girişinde ana menüde kendiliğinden açılır; sonra ayarlar panelindeki "Nasıl Oynanır" butonundan açılır. "6 veya daha fazla aynı renk" kuralı görsel ve metinle öne çıkarılır; ayrıca can, kalıcı güçlendiriciler ve günlük çark kısaca anlatılır.
 - Pencere (`InfoPopup` prefab'ı) veriyle doldurulur; düşman top tanıtımları da aynı prefab'ı kullanır.
 
+### Can
+- En fazla 5 can vardır (`Lives`). Her oyun başlatışı (Oyna veya oyun sonunda yeniden başla) 1 can harcar.
+- Can 5'in altındayken 20 dakikada bir 1 can dolar; süre gerçek zamanla tutulur, uygulama kapalıyken de işler.
+- Can yoksa oyun açılmaz, "Canın Bitti" penceresi gösterilir; oyun sonunda yeniden başlamak yerine ana menüye dönülür.
+- Ana menünün üst barında can sayısı ve "DOLU" ya da bir sonraki cana kalan süre görünür.
+- Çarktan kazanılan can 5'in üstüne çıkabilir; o durumda dolum, can 5'in altına inene kadar bekler.
+
+### Günlük çark
+- Ana menüdeki çark butonundan açılır; her takvim gününde (cihazın yerel saati) 1 çevirme hakkı vardır. Hak varken butonda "!" rozeti görünür.
+- 4 dilim: Dondur, Bomba, Kalkan, Can (her biri +1, eşit olasılık). Ödül çevirme başında seçilir, çark yavaşlayarak o dilimde durur; hak çevirme başlarken harcanır.
+- Ödüller ve olasılıklar `WheelPanel` prefab'ındaki listeden ayarlanır; dilim sırası çark görseliyle aynıdır. Görseller `UI/Wheel/generate_wheel_sprites.py` ile üretilir.
+
 ### Kayıt
-- En yüksek seviye ve en yüksek skor cihazda yerel olarak saklanır (`PlayerPrefs`) ve ana menüde gösterilir.
+- Cihazda yerel olarak (`PlayerPrefs`) saklananlar: en yüksek seviye ve skor (`PlayerProgress`), canlar (`Lives`), güçlendirici hakları (`BoosterInventory`), çark hakkı (`DailyWheel`), ayarlar (`GameSettings`) ve görülen tanıtım pencereleri.
 - Rekor kırıldığı anda kaydedilir.
 
 ### Menü ve ayarlar
-- Ana menü: oynat butonu, can ve coin göstergesi, rekor kartı, güçlendirici envanteri, ödül/çark/mağaza/sıralama butonları. Can, coin, envanter, ödül, çark, mağaza ve sıralama şimdilik görsel yer tutucudur.
+- Ana menü: can göstergesi, ayarlar, rekor kartı, günlük çark, Oyna butonu ve altında kalıcı güçlendirici sayıları. Mağaza ve sıralama sekmeleri ileride açılmak üzere gizlidir.
 - Ayarlar (`SettingsPanel` prefab'ı; ana menü ve oyun içi duraklatma aynı prefab'ı kullanır): müzik sesi kaydırıcısı, tüm sesleri kapatan anahtar, titreşim anahtarı, "Nasıl Oynanır", dil (Türkçe / İngilizce) ve bilgi sayfası (pakuegames, Instagram ve X butonları, iletişim e-postası). Sosyal medya bağlantıları `OpenUrlButton` üzerinde boş bırakılmıştır. Değerler `GameSettings` ile `PlayerPrefs`'te saklanır.
 - Oyun içi duraklatma menüsü; ana menüye dönüş seçeneği.
 - Android geri tuşu ve Escape açık panelleri kapatır.
@@ -114,12 +126,12 @@ Oyun sahnesinde iki işaret vardır (varsayılan kapalı). Açılınca oyun 1. s
 | `Scripts/Audio` | Ses sistemi: `AudioManager`, buton sesi, top çarpma sesi, oyun olayı sesleri |
 | `Scripts/SpecialBalls` | Düşman toplar: `SpecialBall` (taban), üç davranış, `BallBurn` (yanık durumu), `SpecialBallDefinition`, `SpecialBallDirector` |
 | `Scripts/Pooling` | Genel amaçlı nesne havuzu (`PoolManager`, `PooledObject`, `IPoolable`) |
-| `Scripts/Save` | Yerel kayıt (`PlayerProgress`) |
+| `Scripts/Save` | Yerel kayıt: rekorlar (`PlayerProgress`), canlar (`Lives`), güçlendirici hakları (`BoosterInventory`), çark hakkı (`DailyWheel`) |
 | `Scripts/Settings` | Yerelleştirme, oyuncu tercihleri (`GameSettings`) ve ayarlar menüsü |
 | `Scripts/Loading` | Splash ve sahne yükleme |
 | `Scripts/Haptics` | Titreşim servisi ve platform motorları |
-| `Scripts/UI` | Paneller, bilgi penceresi (`InfoPopup`, `HowToPlay`), HUD görünümleri, ölçekleme ve güvenli alan bileşenleri |
-| `UI/GameHUD`, `UI/MainMenu`, `UI/PowerUps`, `UI/SettingsPanel`, `UI/InfoPopup`, `UI/SpecialBalls`, `UI/GameOver`, `UI/Shared` | Arayüz ve top görselleri (çoğu yanındaki Python betiğiyle üretilir), fontlar ve prefab'lar |
+| `Scripts/UI` | Paneller, bilgi penceresi (`InfoPopup`, `HowToPlay`), günlük çark (`WheelPanel`), menü göstergeleri (`LivesView`, `BoosterInventoryView`), HUD görünümleri, ölçekleme ve güvenli alan bileşenleri |
+| `UI/GameHUD`, `UI/MainMenu`, `UI/PowerUps`, `UI/SettingsPanel`, `UI/InfoPopup`, `UI/Wheel`, `UI/SpecialBalls`, `UI/GameOver`, `UI/Shared` | Arayüz ve top görselleri (çoğu yanındaki Python betiğiyle üretilir), fontlar ve prefab'lar |
 | `ScriptableObjects/PowerUps` | Güçlendirici veri paketleri |
 | `ScriptableObjects/SpecialBalls` | Düşman top veri paketleri |
 | `Resources/Audio` | `AudioManager` prefab'ı, `SFX/` ses efektleri ve `Music/` müzikleri |
@@ -185,7 +197,5 @@ Oyun sahnesinde iki işaret vardır (varsayılan kapalı). Açılınca oyun 1. s
 - **Güçlendirici kaynakları:** Reklam (web sürümünde seviye ödülü reklam izlenince verilecek; bağlantı noktası `LevelRewardGiver.Offer`) ve mağaza (başlangıç hakkını artırma, güçlendirici seviye yükseltme). Hak ekleme noktaları hazırdır (`Grant`, `EmptyPressed`).
 - **Boost barı:** Patlatılan top sayısına göre dolan bar; güçlendirici hakkı kazandırması planlanmaktadır.
 - **Yeni düşman toplar:** 30. seviyeden sonrası için yeni türler.
-- **Ödül, çark, mağaza ve sıralama:** Menüdeki butonlar yer tutucudur.
-- **Can ve coin sistemi:** Menü göstergeleri şimdilik sabit değerlidir.
+- **Mağaza ve sıralama:** Menüdeki sekmeler gizlidir.
 - **Reklam ve elmasla devam:** Oyun sonu panelindeki butonların işlevi.
-- **Menüdeki sabit bilgiler:** Güçlendirici envanteri gerçek verilere bağlanacaktır.

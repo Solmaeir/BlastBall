@@ -1,4 +1,4 @@
-// Bir güçlendirici için çalışma anı kaydı: hak sayısı, durum ve butonu.
+// Bir güçlendirici için çalışma anı kaydı: durum ve butonu. Hak sayısı kalıcı envanterdedir (BoosterInventory).
 public class PowerUpSlot
 {
     public PowerUpManager Manager { get; }
@@ -6,7 +6,7 @@ public class PowerUpSlot
     public BoosterButtonView View { get; }
     public PowerUpRuntime Runtime { get; internal set; }
 
-    public int Count { get; private set; }
+    public int Count => BoosterInventory.Get(Definition);
     public bool IsUnlocked { get; internal set; }
     public bool IsActive { get; private set; }
 
@@ -15,19 +15,18 @@ public class PowerUpSlot
         Manager = manager;
         Definition = definition;
         View = view;
-        Count = definition.startingCount;
     }
 
     public void Add(int amount)
     {
-        Count += amount;
+        BoosterInventory.Add(Definition, amount);
         Refresh();
     }
 
     public void Consume()
     {
         if (Count <= 0) return;
-        Count--;
+        BoosterInventory.Add(Definition, -1);
         Refresh();
     }
 

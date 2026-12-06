@@ -14,7 +14,7 @@ public abstract class PowerUpDefinition : ScriptableObject
     [Header("Kurallar")]
     [Tooltip("Bu seviyeye ulaşılana kadar buton kilitli kalır.")]
     [Min(1)] public int unlockLevel = 1;
-    [Tooltip("Her oyunun başında verilen hak sayısı.")]
+    [Tooltip("Yeni oyuncuya ilk açılışta hediye edilen hak sayısı. Haklar kalıcıdır (BoosterInventory).")]
     [Min(0)] public int startingCount = 1;
 
     [Header("Buton Görünümü")]
